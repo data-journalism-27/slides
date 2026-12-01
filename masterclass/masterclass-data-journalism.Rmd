@@ -39,7 +39,7 @@ library(fontawesome)
 .pull-left[
 ### Me
 
-`r fa('address-book')` I'm [Simon Munzert](https://simonmunzert.github.io/) [si'mən munsɜrt], or just Simon [saɪmən].
+`r fa('address-book')` I'm [Simon Munzert](https://simonmunzert.com/) [si'mən munsɜrt], or just Simon [saɪmən].
 
 `r fa('graduation-cap')` Professor of Data Science and Public Policy | Director of the Data Science Lab
 
@@ -50,7 +50,7 @@ library(fontawesome)
 `r fa('info-circle')` An elective open to students in the MDS, MPP and MIA
 
 
-`r fa('globe')` https://github.com/data-journalism-26
+`r fa('globe')` https://github.com/data-journalism-27
 
 
 ### Today
@@ -102,7 +102,7 @@ In your **second year**, you choose from a wide range of electives. They come in
 
 2. **Substantive** courses, which let you learn about a policy field. Examples: *Governance & Politics of AI, Electricity Economics, Economics of Media, Public Service in a Digital Age*
 
-3. **At the intersection**, which combine technical and substantive learning. Examples: *Evaluating AI Systems, AI Knowledge Systems for Public Policy, The Problem(s) of Big Data Governance*, <span style="color:#EE0066;">**Data Journalism for Public Policy**</span>
+3. **At the intersection**, which combine technical and substantive learning. Examples: *Evaluating AI Systems, The Problem(s) of Big Data Governance*, <span style="color:#EE0066;">**Data Journalism**</span>
 ]
 
 
@@ -439,7 +439,7 @@ What has changed:
 
 .pull-left[
 <div align="center">
-<img src="pics/ManchesterGuardianbackfull.jpg" style="width:82%; height: auto;margin-top:-20px;"">
+<img src="pics/ManchesterGuardianbackfull.jpg" style="width:80%; height: auto;margin-top:-10px;"">
 </div>
 ]
 
@@ -742,6 +742,8 @@ Match the denominator to the scale. For rare events, keep *"1 in N"*. For common
 .font90[See [Gigerenzer et al. (2007), *Psychological Science in the Public Interest*](https://journals.sagepub.com/doi/10.1111/j.1539-6053.2008.00033.x).]
 ]
 
+--
+
 .pull-right[
 
 ## Your turn
@@ -780,6 +782,8 @@ Both are correct. They describe very different stories.
 .font90[Politicians and press releases exploit this ambiguity. Don't. See [Denise-Marie Ordway's explainer](https://journalistsresource.org/home/percent-change-math-for-journalists/) and this [interactive explainer](https://journalistsresource.org/media/infographic-percent-percentage-point/).]
 ]
 
+--
+
 .pull-right[
 ## Your turn
 
@@ -815,6 +819,8 @@ The denominator is the comparison that turns a number into a story.
 
 > If you can't put a denominator on it, ask whether it's a number worth reporting at all.
 ]
+
+--
 
 .pull-right[
 
@@ -910,6 +916,6 @@ class: inverse, center, middle
 
 <br>
 
-Course materials: <a href="https://github.com/data-journalism-26" style="color:#EB811B;">github.com/data-journalism-26</a>
+Course materials: <a href="https://github.com/data-journalism-27" style="color:#EB811B;">github.com/data-journalism-27</a>
 
-<a href="mailto:munzert@hertie-school.org" style="color:#EB811B;">munzert@hertie-school.org</a> | <a href="https://simonmunzert.github.io/" style="color:#EB811B;">simonmunzert.github.io</a>
+<a href="mailto:munzert@hertie-school.org" style="color:#EB811B;">munzert@hertie-school.org</a> | <a href="https://simonmunzert.github.io/" style="color:#EB811B;">simonmunzert.com</a>
