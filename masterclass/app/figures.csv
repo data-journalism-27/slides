@@ -1,0 +1,14 @@
+select,file,kind,source,url
+x,journalism-economist-dogs.png,journalism,The Economist,https://medium.economist.com/mistakes-weve-drawn-a-few-8cdd8a42d368
+,journalism-fivethirtyeight-idol.png,journalism,FiveThirtyEight,
+x,journalism-ft-ai-growth.png,journalism,Financial Times,
+x,journalism-guardian-gdp.png,journalism,The Guardian,
+x,journalism-zeit-co2.png,journalism,Die Zeit,
+,journalism-nyt-students.png,journalism,"New York Times, The Upshot",https://www.nytimes.com/interactive/2025/10/06/upshot/us-international-student-travel.html
+x,science-bradley-nature.png,science,"Bradley et al. 2021, Nature",https://doi.org/10.1038/s41586-021-04198-4
+,science-selb-munzert.png,science,"Selb and Munzert 2013, Electoral Studies",https://kops.uni-konstanz.de/server/api/core/bitstreams/e755783d-acee-4592-a666-1562fc912906/content
+x,science-munzert-dashboard.png,science,"Munzert et al., working paper",
+,science-koch-polls.png,science,"Koch et al., working paper",
+,science-westwood-forecasts.png,science,"Westwood, Messing and Lelkes 2020, Journal of Politics",https://doi.org/10.1086/708682
+x,science-munzert-myside-bias.png,science,"Munzert et al., working paper",
+x,science-lorenz-spreen.jpg,science,"Lorenz-Spreen et al. 2023, Nature Human Behaviour",https://doi.org/10.1038/s41562-022-01460-1

@@ -1,0 +1,915 @@
+---
+title: "Data Journalism for Public Policy"
+subtitle: "Virtual masterclass"
+author: "Simon Munzert"
+institute: "Hertie School | Data Science Lab"
+output:
+  xaringan::moon_reader:
+    includes:
+      after_body: "../add_hertie_logo.html"
+      in_header: "../my_header.html"
+    css: [default,'../simons-touch.css', metropolis, metropolis-fonts]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+      ratio: '16:9'
+      hash: true
+---
+
+
+```{css, echo=FALSE}
+@media print { # print out incremental slides; see https://stackoverflow.com/questions/56373198/get-xaringan-incremental-animations-to-print-to-pdf/56374619#56374619
+  .has-continuation {
+    display: block !important;
+  }
+}
+```
+
+```{r setup, include=FALSE}
+options(htmltools.dir.version = FALSE)
+library(knitr)
+opts_chunk$set(fig.align = "center", dpi = 300)
+library(fontawesome)
+```
+
+# Welcome!
+
+.pull-left[
+### Me
+
+`r fa('address-book')` I'm [Simon Munzert](https://simonmunzert.github.io/) [si'mən munsɜrt], or just Simon [saɪmən].
+
+`r fa('graduation-cap')` Professor of Data Science and Public Policy | Director of the Data Science Lab
+
+`r fa('envelope')` [munzert@hertie-school.org](mailto:munzert@hertie-school.org)
+
+### The course
+
+`r fa('info-circle')` An elective open to students in the MDS, MPP and MIA
+
+
+`r fa('globe')` https://github.com/data-journalism-26
+
+
+### Today
+
+Questions are welcome at any time. Use the chat or just unmute. 🙋
+]
+
+.pull-right[
+<br>
+<div align="center">
+<img src="pics/data-science-lab.png" style="width:90%; height: auto;">
+</div>
+]
+
+
+---
+# Where this course sits in the MDS curriculum
+
+.pull-left-small3[
+<div align="center">
+<img src="pics/mds-curriculum-electives.png" style="width:100%; height: auto; margin-top:-10px;">
+</div>
+]
+
+.pull-right-wide2[
+In your **second year**, you choose from a wide range of electives. They come in three flavors:
+
+1. **Technical and methodological** courses, which provide opportunities to deep dive into a method. Examples: *Deep Learning, Natural Language Processing, Algorithmic Game Theory, Causal Machine Learning.*
+
+2. **Substantive** courses, which let you learn about a policy field. Examples: *Governance & Politics of AI, Electricity Economics, Economics of Media, Public Service in a Digital Age*
+
+3. **At the intersection**, which combine technical and substantive learning. Examples: *Evaluating AI Systems, AI Knowledge Systems for Public Policy, The Problem(s) of Big Data Governance*
+]
+
+
+---
+# Where this course sits in the MDS curriculum
+
+.pull-left-small3[
+<div align="center">
+<img src="pics/mds-curriculum-electives.png" style="width:100%; height: auto; margin-top:-10px;">
+</div>
+]
+
+.pull-right-wide2[
+In your **second year**, you choose from a wide range of electives. They come in three flavors:
+
+1. **Technical and methodological** courses, which provide opportunities to deep dive into a method. Examples: *Deep Learning, Natural Language Processing, Algorithmic Game Theory, Causal Machine Learning.*
+
+2. **Substantive** courses, which let you learn about a policy field. Examples: *Governance & Politics of AI, Electricity Economics, Economics of Media, Public Service in a Digital Age*
+
+3. **At the intersection**, which combine technical and substantive learning. Examples: *Evaluating AI Systems, AI Knowledge Systems for Public Policy, The Problem(s) of Big Data Governance*, <span style="color:#EE0066;">**Data Journalism for Public Policy**</span>
+]
+
+
+---
+class: inverse, center, middle
+name: whatisdj
+
+# What is data journalism?
+<html><div style='float:left'></div><hr color='#EB811B' size=1px style="width:1000px; margin:auto;"/></html>
+
+
+---
+# Science or journalism?
+
+<br><br><br>
+
+```{r embed-swipe-data, echo=FALSE, results='asis', message=FALSE}
+# Bake app/headlines.csv into the HTML at knit time, so the slide deck is
+# self-contained (works from file:// and githack without a fetch).
+.sg_csv <- "app/headlines.csv"
+if (file.exists(.sg_csv)) {
+  # Read as raw bytes, then coerce to valid UTF-8. This survives files that
+  # were saved in Mac OS Roman / Windows-1252 / Latin-1 by mistake.
+  .sg_raw  <- readBin(.sg_csv, what = "raw", n = file.info(.sg_csv)$size)
+  .sg_text <- rawToChar(.sg_raw)
+  .sg_text <- iconv(.sg_text, from = "UTF-8", to = "UTF-8", sub = "?")
+  if (is.na(.sg_text)) {
+    # Byte-string wasn't UTF-8 at all — assume legacy 1-byte encoding.
+    .sg_text <- iconv(rawToChar(.sg_raw), from = "latin1", to = "UTF-8", sub = "?")
+  }
+  .sg_df <- utils::read.csv(text = .sg_text, stringsAsFactors = FALSE,
+                            na.strings = character())
+  .sg_df[is.na(.sg_df)] <- ""
+  # If the CSV has a "select" column, keep only the rows marked there (e.g. "x").
+  if ("select" %in% names(.sg_df)) {
+    .sg_df <- .sg_df[trimws(.sg_df$select) != "", , drop = FALSE]
+  }
+  .sg_json <- jsonlite::toJSON(.sg_df, dataframe = "rows", auto_unbox = TRUE)
+  # Prevent premature </script> termination if any field happens to contain it.
+  .sg_json <- gsub("</", "<\\/", .sg_json, fixed = TRUE)
+  cat('<script>window.SG_DATA = ', .sg_json, ';</script>', sep = "")
+} else {
+  cat('<script>window.SG_DATA = [];</script>')
+}
+```
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&display=swap');
+#sg-text {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #111;
+}
+</style>
+
+<div id="sg" style="max-width:780px; margin:10px auto; font-family:inherit;">
+  <div id="sg-score" style="text-align:right; color:#888; font-size:14px;">Score: 0 / 0</div>
+  <div id="sg-card" style="background:#fff; border:1px solid #ddd; border-radius:12px;
+       padding:20px 28px; min-height:90px; box-shadow:0 4px 14px rgba(0,0,0,.08);
+       font-size:22px; line-height:1.4; margin-top:6px;
+       display:flex; align-items:center; justify-content:center; text-align:center;">
+    <span id="sg-text">Loading…</span>
+  </div>
+  <div style="display:flex; justify-content:center; gap:18px; margin-top:12px;">
+    <button onclick="sgGuess('journalism')"
+      style="padding:12px 28px; border:none; border-radius:8px;
+             background:#C2001A; color:#fff; cursor:pointer; font-size:16px;">
+      📰 Journalism
+    </button>
+    <button onclick="sgGuess('science')"
+      style="padding:12px 28px; border:none; border-radius:8px;
+             background:#1D375B; color:#fff; cursor:pointer; font-size:16px;">
+      🔬 Science
+    </button>
+  </div>
+  <div id="sg-feedback" style="min-height:30px; margin-top:14px; text-align:center; font-size:18px;"></div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let items = [], i = 0, right = 0, total = 0, locked = false;
+
+  function render() {
+    if (i >= items.length) {
+      $('sg-text').innerHTML =
+        '<b>Done!</b><br><span style="font-size:18px; color:#666;">Final score: ' +
+        right + ' / ' + total + '</span>';
+      $('sg-feedback').innerHTML =
+        '<button onclick="sgRestart()" style="padding:6px 14px; font-size:14px;">Restart</button>';
+      return;
+    }
+    $('sg-text').textContent = items[i].t;
+    $('sg-feedback').innerHTML = '';
+    locked = false;
+  }
+
+  window.sgGuess = function (k) {
+    if (locked || i >= items.length) return;
+    locked = true; total++;
+    const ok = k === items[i].k; if (ok) right++;
+    $('sg-score').textContent = 'Score: ' + right + ' / ' + total;
+    const srcHtml = items[i].url
+      ? '<a href="' + items[i].url + '" target="_blank" rel="noopener">' + items[i].s + '</a>'
+      : items[i].s;
+    $('sg-feedback').innerHTML =
+      (ok ? '✅ Correct' : '❌ Wrong') +
+      ' — <em>' + items[i].k + '</em> <span style="color:#888;">(' + srcHtml + ')</span>' +
+      ' <button onclick="sgNext()" style="margin-left:12px; padding:6px 14px; font-size:14px;">Next →</button>';
+  };
+
+  window.sgNext = function () { i++; render(); };
+
+  window.sgRestart = function () {
+    i = 0; right = 0; total = 0;
+    shuffle(items);
+    $('sg-score').textContent = 'Score: 0 / 0';
+    render();
+  };
+
+  // Data was baked in at knit time from app/headlines.csv — see the R chunk above.
+  const data = (window.SG_DATA || []).map(d => ({
+    t: (d.text || '').toString().trim(),
+    k: (d.kind || '').toString().toLowerCase().trim(),
+    s: (d.source || '').toString().trim(),
+    url: (d.url || '').toString().trim()
+  })).filter(it => it.t && (it.k === 'science' || it.k === 'journalism'));
+
+  if (!data.length) {
+    $('sg-text').innerHTML =
+      '<span style="color:#C2001A;">No headline data embedded.</span><br>' +
+      '<span style="font-size:14px; color:#888;">' +
+      'Check that <code>app/headlines.csv</code> exists with columns ' +
+      '<code>text</code>, <code>kind</code>, then re-knit.</span>';
+    return;
+  }
+
+  items = data;
+  shuffle(items);
+  render();
+})();
+</script>
+
+
+---
+# Science or journalism? The figure edition
+
+```{r embed-figure-data, echo=FALSE, results='asis', message=FALSE}
+# Bake app/figures.csv into the HTML at knit time. One row per figure:
+#   select = mark with "x" to include the figure in the game
+#   file   = image file in app/figures/
+#   kind   = "journalism" or "science"
+#   source = label revealed after the guess
+#   url    = optional link for the source
+# To add a figure, drop the image into app/figures/ and add a row to the CSV.
+.fg_csv <- "app/figures.csv"
+.fg_dir <- "app/figures"
+if (file.exists(.fg_csv)) {
+  .fg_df <- utils::read.csv(.fg_csv, stringsAsFactors = FALSE,
+                            na.strings = character(), encoding = "UTF-8")
+  .fg_df[is.na(.fg_df)] <- ""
+  # If the CSV has a "select" column, keep only the rows marked there (e.g. "x").
+  if ("select" %in% names(.fg_df)) {
+    .fg_df <- .fg_df[trimws(.fg_df$select) != "", , drop = FALSE]
+  }
+  .fg_df$file <- trimws(.fg_df$file)
+  .fg_df <- .fg_df[file.exists(file.path(.fg_dir, .fg_df$file)) & .fg_df$file != "", ]
+  .fg_df$img <- file.path(.fg_dir, .fg_df$file)
+  .fg_json <- jsonlite::toJSON(.fg_df, dataframe = "rows", auto_unbox = TRUE)
+  .fg_json <- gsub("</", "<\\/", .fg_json, fixed = TRUE)
+  cat('<script>window.FG_DATA = ', .fg_json, ';</script>', sep = "")
+} else {
+  cat('<script>window.FG_DATA = [];</script>')
+}
+```
+
+<div id="fg" style="max-width:900px; margin:-10px auto 0; font-family:inherit;">
+  <div id="fg-score" style="text-align:right; color:#888; font-size:14px;">Score: 0 / 0</div>
+  <div id="fg-card" style="background:#fff; border:1px solid #ddd; border-radius:12px;
+       padding:10px; height:390px; box-shadow:0 4px 14px rgba(0,0,0,.08); margin-top:4px;
+       display:flex; align-items:center; justify-content:center; text-align:center;">
+    <img id="fg-img" alt="Figure to classify" style="max-width:100%; max-height:100%; display:none;">
+    <span id="fg-msg" style="font-size:20px;">Loading…</span>
+  </div>
+  <div style="display:flex; justify-content:center; gap:18px; margin-top:10px;">
+    <button onclick="fgGuess('journalism')"
+      style="padding:10px 28px; border:none; border-radius:8px;
+             background:#C2001A; color:#fff; cursor:pointer; font-size:16px;">
+      📰 Journalism
+    </button>
+    <button onclick="fgGuess('science')"
+      style="padding:10px 28px; border:none; border-radius:8px;
+             background:#1D375B; color:#fff; cursor:pointer; font-size:16px;">
+      🔬 Science
+    </button>
+  </div>
+  <div id="fg-feedback" style="min-height:30px; margin-top:8px; text-align:center; font-size:18px;"></div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let items = [], i = 0, right = 0, total = 0, locked = false;
+
+  function showMsg(html) {
+    $('fg-img').style.display = 'none';
+    $('fg-msg').style.display = '';
+    $('fg-msg').innerHTML = html;
+  }
+
+  function render() {
+    if (i >= items.length) {
+      showMsg('<b>Done!</b><br><span style="font-size:18px; color:#666;">Final score: ' +
+        right + ' / ' + total + '</span>');
+      $('fg-feedback').innerHTML =
+        '<button onclick="fgRestart()" style="padding:6px 14px; font-size:14px;">Restart</button>';
+      return;
+    }
+    $('fg-msg').style.display = 'none';
+    $('fg-img').src = items[i].img;
+    $('fg-img').style.display = '';
+    $('fg-feedback').innerHTML = '';
+    locked = false;
+  }
+
+  window.fgGuess = function (k) {
+    if (locked || i >= items.length) return;
+    locked = true; total++;
+    const ok = k === items[i].k; if (ok) right++;
+    $('fg-score').textContent = 'Score: ' + right + ' / ' + total;
+    const srcHtml = items[i].url
+      ? '<a href="' + items[i].url + '" target="_blank" rel="noopener">' + items[i].s + '</a>'
+      : items[i].s;
+    $('fg-feedback').innerHTML =
+      (ok ? '✅ Correct' : '❌ Wrong') +
+      ' — <em>' + items[i].k + '</em> <span style="color:#888;">(' + srcHtml + ')</span>' +
+      ' <button onclick="fgNext()" style="margin-left:12px; padding:6px 14px; font-size:14px;">Next →</button>';
+  };
+
+  window.fgNext = function () { i++; render(); };
+
+  window.fgRestart = function () {
+    i = 0; right = 0; total = 0;
+    shuffle(items);
+    $('fg-score').textContent = 'Score: 0 / 0';
+    render();
+  };
+
+  const data = (window.FG_DATA || []).map(d => ({
+    img: (d.img || '').toString().trim(),
+    k: (d.kind || '').toString().toLowerCase().trim(),
+    s: (d.source || '').toString().trim(),
+    url: (d.url || '').toString().trim()
+  })).filter(it => it.img && (it.k === 'science' || it.k === 'journalism'));
+
+  if (!data.length) {
+    showMsg('<span style="color:#C2001A;">No figure data embedded.</span><br>' +
+      '<span style="font-size:14px; color:#888;">' +
+      'Check that <code>app/figures.csv</code> exists with columns ' +
+      '<code>file</code>, <code>kind</code>, and that the images are in ' +
+      '<code>app/figures/</code>, then re-knit.</span>');
+    return;
+  }
+
+  // Preload so each figure appears without delay.
+  data.forEach(it => { const im = new Image(); im.src = it.img; });
+
+  items = data;
+  shuffle(items);
+  render();
+})();
+</script>
+
+
+
+
+---
+# What is data journalism?
+
+.pull-left-wide2[
+## Journalism has always been about evidence
+
+The use of data in journalism is not new. Journalists have long used numbers, records, and documents to hold power accountable.
+
+What has changed:
+- **Scale**: The volume of available data has exploded
+- **Tools**: Software puts advanced analyses within reach
+- **Speed**: Real-time data enables (near-)live reporting
+- **Format and reach**: Interactive graphics engage readers online
+
+## Some working definitions
+
+> "Data journalism is journalism that uses data as the basis of its reporting. Data can be used to find stories, to tell stories, and to verify stories." - [Global Investigative Journalism Network](https://gijn.org/data-journalism/)
+
+> “Obtaining, reporting on, curating and publishing data in the public interest" - [Jonathan Stray, 2011](http://jonathanstray.com/a-computational-journalism-reading-list)
+]
+
+--
+
+.pull-right-small3[
+## But also
+
+<br><br>
+<div align="center">
+<img src="pics/adrian-holovaty-dj-definition.png" style="width:100%; height: auto;">
+</div>
+[Adrian Holovaty](https://www.holovaty.com/writing/data-is-journalism/)
+]
+
+
+---
+# The Guardian's data tables (1821)
+
+.pull-left[
+<div align="center">
+<img src="pics/ManchesterGuardianbackfull.jpg" style="width:82%; height: auto;margin-top:-20px;"">
+</div>
+]
+
+.pull-right[
+## The Manchester Guardian
+
+In 1821, the (Manchester) Guardian published a table comparing the number of students attending school in Manchester and Salford together with average spending.
+
+The published data caused a sensation, showing how official estimates of only 8,000 children receiving free education were inaccurate - in fact the total was closer to 25,000.
+
+`Source` [The Guardian, 2011](https://www.theguardian.com/news/datablog/2011/sep/26/data-journalism-guardian)
+]
+
+
+
+---
+# Computer-Assisted Reporting (1980s–1990s)
+
+.pull-left[
+## From mainframes to newsrooms
+
+The introduction of personal computers transformed investigative journalism.
+
+**Milestones:**
+- 1989: [Elliot Jaspin](https://en.wikipedia.org/wiki/Elliot_G._Jaspin) uses [database records of school bus drivers](https://www.rcfp.org/wp-content/uploads/imported/LOSTSTORIES.pdf) to expose school bus safety violations
+- 1992: The [Miami Herald](https://www.flickr.com/photos/juggernautco/sets/72157607210036175/) analyzes Hurricane Andrew damages
+- 1993: Founding of [NICAR](https://en.wikipedia.org/wiki/Investigative_Reporters_and_Editors) (National Institute for Computer-Assisted Reporting)
+]
+
+.pull-right[
+<div align="center">
+<br><br>
+<img src="pics/ire-nicar-logo.png" height=150>
+<br><br>
+<img src="pics/vintage-office-computers.jpg" height=250>
+</div>
+]
+
+
+
+---
+# The digital revolution (2000s)
+
+.pull-left[
+<div align="center">
+<br>
+<img src="pics/guardian-iraq-war-logs.png" height=270>
+</div>
+
+`Source` [The Guardian, 2010](https://www.theguardian.com/world/iraq-war-logs)
+]
+
+.pull-right[
+## WikiLeaks and the new transparency
+
+The 2010 release of the [Iraq War Logs](https://en.wikipedia.org/wiki/Iraq_War_documents_leak) marked a turning point. For the first time, major news organizations collaborated to analyze massive document leaks, provided by [WikiLeaks](https://en.wikipedia.org/wiki/WikiLeaks).
+
+**What changed:**
+
+- Scale of data required new tools and methods
+- Collaboration across newsrooms became essential
+- Visualization helped make sense of complexity
+- Questions of security and ethics became central
+
+Outlets like The Guardian, New York Times, and Der Spiegel built interactive databases allowing readers to explore the data themselves.
+]
+
+
+---
+# The rise of data teams (2010s)
+
+.pull-left[
+## Dedicated data journalism units
+
+Major news organizations established specialized teams. These teams combine journalists, developers, designers, and statisticians.
+
+| Newsroom | Team | Founded |
+|:---------|:-----|--------:|
+| The Guardian | Datablog | 2009 |
+| New York Times | Graphics Department | 2004+ |
+| FiveThirtyEight | — | 2008/2014 |
+| ProPublica | Data Team | 2008 |
+| The Economist | Data Team | ~2015 |
+| Die ZEIT | Daten und Visualisierung | ~2011 |
+]
+
+.pull-right[
+<div align="center">
+<br><br>
+<img src="pics/FiveThirtyEight_Logo.svg.png" height=50>
+<br><br>
+<img src="pics/the-upshot.png" height=60>
+<br><br>
+<img src="pics/ProPublica_text_logo.svg.png" height=50>
+<br><br>
+<img src="pics/The_Economist_Logo.svg.png" height=60>
+</div>
+]
+
+
+
+---
+# Data journalism across contexts and why it matters for public policy
+
+.pull-left-wide2[
+## Argentina: La Nación and the Corruption Notebooks (2018)
+
+A driver's handwritten notebooks documented a decade of bribe deliveries. The team digitized them over 7 months and cross-checked payments against public contracts. 73 people were prosecuted, including a former president.
+
+## China: Caixin and the Zhou Yongkang case (2014)
+
+A network visualization of the former security chief's web of power drew 4 million hits in a week. The strategy for an authoritarian context: use only public data, show patterns rather than accuse individuals.
+
+## Ukraine: Bellingcat and MH17 (2014)
+
+Volunteers traced a Russian Buk missile launcher through social media posts and satellite imagery, within weeks and against a massive disinformation campaign. A Dutch court confirmed the findings in 2022.
+]
+
+.pull-right-small2[
+<br>
+<div align="center">
+<img src="pics/notebooks-network.png" style="width:90%; height: auto;">
+<br>
+<img src="pics/caixin-yongkang.gif" style="width:50%; height: auto;">
+<img src="pics/bellingcat-guardian.png" style="width:40%; height: auto;">
+</div>
+]
+
+
+---
+# Data journalism as research subject
+
+.pull-left[
+## An emerging field of study
+
+Data journalism has become an object of scholarly inquiry in **communication** and **journalism studies**.
+
+**Research questions:**
+- How do data teams operate within newsrooms?
+- What skills define the data journalist?
+- How does data journalism differ across countries?
+- What ethical challenges are unique to data work?
+
+**Key outlets:**
+- *Digital Journalism*
+- *Journalism Studies*
+- *Journalism Practice*
+- *Journalism*
+]
+
+.pull-right[
+<div align="center">
+<br>
+<img src="pics/digital-journalism.png" height=250>
+<img src="pics/journalism-studies.webp" height=250>
+<img src="pics/journalism-practice.jpg" height=250>
+<img src="pics/journalism.jpg" height=250>
+
+</div>
+]
+
+
+---
+class: inverse, center, middle
+name: numbers
+
+# How people understand numbers and visuals
+<html><div style='float:left'></div><hr color='#EB811B' size=1px style="width:1000px; margin:auto;"/></html>
+
+
+---
+# Your readers are not statisticians
+
+.pull-left-wide2[
+
+## The core tension
+
+You work hard to get the numbers right. But does your audience get them?
+
+Data journalism often assumes a **numerically literate reader**. That assumption is likely wrong.
+
+
+## What's at stake
+
+- Misread statistics → misformed opinions on policy, health, elections
+- Misleading visuals → distorted perception of risk or scale
+- Overconfident forecasts → eroded trust in media and science
+
+
+This part is about the **empirical evidence** on what people actually understand in terms of data and visuals, and what that means for how we communicate data.
+
+]
+
+.pull-right-small2[
+<div align="center">
+<br>
+<img src="pics/mathematician-newspaper-paulos.jpg" style="width:80%; height:auto;">
+</div>
+]
+
+
+---
+# Also, journalists are not statisticians (but people with incentives)
+
+<div align="center">
+<img src="pics/overrepresentation-deaths-media-coverage.png" style="width:70%; height:auto;">
+</div>
+
+
+---
+# How numerate is the public?
+
+.pull-left-small[
+<div align="center">
+<img src="pics/oecd-numeracy-economist.jpg" style="width:60%; height:auto;">
+</div>
+`Source` [The Economist, Dec 2024](https://www.economist.com/finance-and-economics/2024/12/10/are-adults-forgetting-how-to-read)
+]
+
+.pull-right-wide[
+
+## OECD Programme for the International Assessment of Adult Competencies (PIAAC)
+
+- ~160,000 adults across 33 countries tested on literacy, numeracy, problem-solving
+- **~50% of adults in OECD countries score at or below Level 2** (out of 5) on numeracy
+- Level 2 = can handle simple arithmetic with whole numbers; struggles with percentages, fractions, probability
+
+## What this means for our audience
+
+- Percentages and ratios already challenge many readers
+- "1 in 100,000" vs "0.001%": same, but not perceived as same
+- Denominator neglect: absolute numbers feel bigger than rates
+]
+
+
+---
+# The election night 2016 at FiveThirtyEight and the New York Times
+
+.pull-left-center[
+<div align="center">
+<br>
+<img src="pics/fivethirtyeight-clinton-2016-final-forecast.webp" width=450>
+</div>
+`Source` [FiveThirtyEight.com, 2016](https://fivethirtyeight.com/features/final-election-update-theres-a-wide-range-of-outcomes-and-most-of-them-come-up-clinton/)
+]
+
+.pull-right-center[
+<div align="center">
+<img src="pics/nyt-needle.jpeg" width=290>
+<img src="pics/needle.gif" width=290>
+</div>
+`Source` [NYTimes.com at 9:20 p.m. Nov. 8, 2016](https://www.axios.com/spinning-needle-election-night-victory-d285c0da-db86-46b4-86bf-2253c5d661c2.html)
+]
+
+---
+# Probabilities: confusing vote share with p(win)
+
+.pull-left-center[
+<div align="center">
+<br>
+<img src="pics/westwood-abstract.png" width=550>
+</div>
+`Source` [Westwood et al. 2020](https://doi.org/10.1086/708682)
+
+]
+
+.pull-right[
+<div align="center">
+<br>
+<img src="pics/westwood-results.png" width=450>
+</div>
+]
+
+
+
+---
+class: inverse, center, middle
+name: oneminuteadvice
+
+# Three bits of 1-minute advice
+<html><div style='float:left'></div><hr color='#EB811B' size=1px style="width:1000px; margin:auto;"/></html>
+
+
+---
+# 1. Communicating small numbers
+
+.pull-left[
+
+<h2 style="display:flow-root;"><img src="pics/simon-says.png" height="70" style="float:left; margin-right:15px;">For non-tiny proportions, prefer "X in 10" or "X in 100".</h2>
+
+"1 in 110" is technical. **"X in 10"** and **"X in 100"** are cognitive landmarks:
+
+- **X in 10** — a group readers can picture (a classroom, a family, a team).
+- **X in 100** — the natural-frequency form of a percent. *"8 in 100"* and *"8%"* are mathematically identical, but readers reason more accurately with the first, especially about risk.
+
+### Rule of thumb:
+
+Match the denominator to the scale. For rare events, keep *"1 in N"*. For common ones, anchor to 10 or 100.
+
+.font90[See [Gigerenzer et al. (2007), *Psychological Science in the Public Interest*](https://journals.sagepub.com/doi/10.1111/j.1539-6053.2008.00033.x).]
+]
+
+.pull-right[
+
+## Your turn
+
+Rewrite each number in the most intuitive form — and say why you chose that denominator:
+
+1. **32%** of German households live in rented flats.
+
+2. The annual risk of dying on the road in Germany is about **1 in 30,000**.
+
+<details style="margin-top:20px;">
+<summary style="cursor:pointer; color:#888;">Solution</summary>
+<br>
+<b>1.</b> "About <b>3 in 10</b> households" (or "roughly one in three"). A common event, so anchor to a group readers can picture.
+<br><br>
+<b>2.</b> Keep <b>"1 in 30,000"</b>. For a rare event, "0.003 in 100" or "0.0033%" is unreadable. To make it concrete, add a picture: about one person in a mid-sized town, per year.
+</details>
+]
+
+
+---
+# 2. Percent ≠ percentage points
+
+.pull-left[
+
+<h2 style="display:flow-root;"><img src="pics/simon-says.png" height="70" style="float:left; margin-right:15px;">A rate change has two numbers. Say which you mean.</h2>
+
+A tax rate rising from **4% to 5%** is:
+- **+1 percentage point** (absolute)
+- **+25%** (relative)
+
+Both are correct. They describe very different stories.
+
+> **Rule:** every time you report a change in a rate, say which one you mean — explicitly.
+
+.font90[Politicians and press releases exploit this ambiguity. Don't. See [Denise-Marie Ordway's explainer](https://journalistsresource.org/home/percent-change-math-for-journalists/) and this [interactive explainer](https://journalistsresource.org/media/infographic-percent-percentage-point/).]
+]
+
+.pull-right[
+## Your turn
+
+A party polls at **20%**, up from **16%** last month.
+
+Type in the chat:
+
+1. By how much did the party gain?
+2. Which number would the party's press office put in the headline?
+
+<details style="margin-top:20px;">
+<summary style="cursor:pointer; color:#888;">Solution</summary>
+<br>
+<b>+4 percentage points</b>, which is <b>+25%</b>. "Support up by a quarter" and "up four points" describe the same poll. And with a typical margin of error of ±3 points, it may not be a gain at all.
+</details>
+]
+
+
+---
+# 3. Every number needs a denominator
+
+.pull-left[
+
+<h2 style="display:flow-root;"><img src="pics/simon-says.png" height="70" style="float:left; margin-right:15px;">Totals are meaningless without context.</h2>
+
+Example questions to ask before publishing any number:
+
+- **Out of how many people?** (per capita)
+- **Over how long?** (per year, per decade)
+- **Compared to where?** (vs. national average, vs. last year)
+
+The denominator is the comparison that turns a number into a story.
+
+> If you can't put a denominator on it, ask whether it's a number worth reporting at all.
+]
+
+.pull-right[
+
+## Your turn
+
+Two (fictional) towns report bike thefts for last year:
+
+- **Northfield: 6,000** thefts
+- **Southport: 1,200** thefts
+
+Type in the chat: where is your bike safer? And which denominator do you need to tell?
+
+<details style="margin-top:20px;">
+<summary style="cursor:pointer; color:#888;">Solution</summary>
+<br>
+You can't tell from the totals. Northfield has 1,000,000 inhabitants, Southport 100,000: that is <b>6 vs. 12 thefts per 1,000 people</b>. The town with one fifth of the thefts has twice the rate. (Even better: thefts per bike.)
+</details>
+]
+
+
+
+---
+class: inverse, center, middle
+name: glimpse
+
+# A glimpse into the rest of the course
+<html><div style='float:left'></div><hr color='#EB811B' size=1px style="width:1000px; margin:auto;"/></html>
+
+
+---
+# The course at a glance
+
+.pull-left[
+## Twelve sessions
+
+| | Session |
+|:-|:-|
+| 1 | What is data journalism? |
+| 2 | Global models of data journalism |
+| 3 | How people understand numbers and visuals |
+| 4 | Collecting data: web, APIs, open sources |
+| 5 | Dealing with numbers, samples, and surveys |
+| 6 | Mapping and geodata |
+| 7 | Designing effective visualizations |
+| 8 | Interactive graphics and narrative structures |
+| 9 | Writing with data |
+| 10–11 | Engaging with experts |
+| 12 | Final presentations |
+]
+
+.pull-right[
+## What you produce
+
+### Data bits
+
+Short data journalism pieces, each focused on one technique: scraping, survey data, geodata, an interactive visualization. You find a small, newsworthy angle, do the technical work, and write it up with at least one visualization.
+
+### Final data story
+
+A full data-driven article. You pick the topic, gather and clean the data, run the analysis, build the visualizations, and craft the narrative. You workshop it with peers and iterate through drafts.
+
+The goal is a near-publishable piece of data journalism.
+]
+
+---
+background-color: #0C1D35
+class: hide-logo
+
+# Student projects
+
+<div style="display:flex; justify-content:center; align-items:flex-start; gap:30px; margin-top:-5px;">
+<img src="pics/data-dispatch-home.webp" style="height:545px; width:auto;">
+<img src="pics/data-dispatch-authors.webp" style="height:545px; width:auto;">
+</div>
+
+
+---
+background-color: #E2F1EF
+
+# Talk series: Inside Data Journalism
+
+<div align="center">
+<img src="pics/inside-data-journalism.webp" style="height:540px; width:auto; margin-top:-5px;">
+</div>
+
+
+
+---
+class: inverse, center, middle
+
+# Thank you! I look forward to your questions.
+<html><div style='float:left'></div><hr color='#EB811B' size=1px style="width:1000px; margin:auto;"/></html>
+
+<br>
+
+Course materials: <a href="https://github.com/data-journalism-26" style="color:#EB811B;">github.com/data-journalism-26</a>
+
+<a href="mailto:munzert@hertie-school.org" style="color:#EB811B;">munzert@hertie-school.org</a> | <a href="https://simonmunzert.github.io/" style="color:#EB811B;">simonmunzert.github.io</a>
