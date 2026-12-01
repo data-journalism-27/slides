@@ -882,8 +882,8 @@ The goal is a near-publishable piece of data journalism.
 ---
 background-color: #0C1D35
 class: hide-logo
-
-# Student projects
+ 
+# Student projects at https://data-journalism-26.github.io/
 
 <div style="display:flex; justify-content:center; align-items:flex-start; gap:30px; margin-top:-5px;">
 <img src="pics/data-dispatch-home.webp" style="height:545px; width:auto;">
